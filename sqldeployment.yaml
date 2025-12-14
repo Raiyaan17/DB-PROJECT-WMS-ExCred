@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mssql-deployment
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+     matchLabels:
+       app: mssql
+  template:
+    metadata:
+      labels:
+        app: mssql
+    spec:
+      terminationGracePeriodSeconds: 30
+      hostname: mssqlinst
+      securityContext:
+        fsGroup: 10001
+        runAsUser: 0
+      containers:
+      - name: mssql
+        image: mcr.microsoft.com/mssql/server:latest
+        imagePullPolicy: IfNotPresent
+        command: ["/bin/bash", "/scripts/entrypoint.sh"]
+        resources:
+          requests:
+            memory: "2500M"
+            cpu: "2000m"
+          limits:
+            memory: "2500M"
+            cpu: "2000m"
+        ports:
+        - containerPort: 1433
+        env:
+        - name: MSSQL_PID
+          value: "Developer"
+        - name: ACCEPT_EULA
+          value: "Y"
+        - name: MSSQL_SA_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mssql
+              key: MSSQL_SA_PASSWORD
+        - name: MSSQL_ENABLE_HADR
+          value: "1"
+        volumeMounts:
+        - name: mssqldb
+          mountPath: /var/opt/mssql
+        - name: entrypoint
+          mountPath: /scripts
+          readOnly: true
+      volumes:
+      - name: mssqldb
+        persistentVolumeClaim:
+          claimName: mssql-pvc
+      - name: entrypoint
+        configMap:
+          name: mssql-entrypoint
+          defaultMode: 0755
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mssql-deployment
+spec:
+  selector:
+    app: mssql
+  ports:
+    - protocol: TCP
+      port: 1433
+      targetPort: 1433
+  type: LoadBalancer

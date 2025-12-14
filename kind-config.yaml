@@ -1,0 +1,18 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+- role: control-plane
+  extraMounts:
+  - hostPath: /Users/raiyaanhamid/Desktop/Projects/DB-PROJ-ExCred/data/mssql # Path to your local data directory
+    containerPath: /data/mssql # Path inside the container
+- role: worker
+  extraMounts:
+  - hostPath: /Users/raiyaanhamid/Desktop/Projects/DB-PROJ-ExCred/data/mssql # Path to your local data directory
+    containerPath: /data/mssql # Path inside the container
+  # Increase memory to handle rolling updates with 2.5GB pods
+  kubeadmConfigPatches:
+  - |
+    kind: JoinConfiguration
+    nodeRegistration:
+      kubeletExtraArgs:
+        system-reserved: memory=1Gi

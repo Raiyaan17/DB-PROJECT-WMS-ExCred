@@ -1,0 +1,31 @@
+# Database Runtime Files (exclude binary DB files, keep CSV data)
+data/mssql/*.mdf
+data/mssql/*.ldf
+data/mssql/*.ndf
+data/mssql/data/
+data/mssql/log/
+data/mssql/.system/
+data/mssql/secrets/
+
+# Note: CSV data files (*.csv) in data/mssql/ are intentionally tracked
+
+# AI Assistant Artifacts
+.gemini/
+
+# Kubernetes Secrets
+*secret*.yaml
+secrets/
+
+# Local Environment Files
+.env
+.env.local
+
+# macOS Files
+.DS_Store
+
+# IDE/Editor Files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
